@@ -63,7 +63,7 @@ Edit the source in `~/dotfiles/` rather than the symlink target. After changes, 
 
 Managed projects use: `ADR.md` (reverse-chronological log, prepend entries), `PRD.md` (living state, kept in sync with ADR), `TASKS.md` (index of `[T###]` tasks + changelog; presence signals a managed project), and `tasks/T###.md` for per-task detail.
 
-Workflow: prepend ADR entries and update PRD in the same pass; mark tasks done with a changelog entry; never ship code without doc updates. Use `/ship` to commit and push.
+Workflow: prepend ADR entries and update PRD in the same pass; mark tasks done with a changelog entry; never ship code without doc updates.
 
 # Architecture & Stack Decisions
 

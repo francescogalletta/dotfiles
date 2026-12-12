@@ -4,6 +4,14 @@ Reverse-chronological. Newest entry at top. After adding an entry, update PRD.md
 
 ---
 
+## ADR-049: AeroSpace, JankyBorders and the custom `/ship` skill retired
+**Date:** 2026-12-13
+**Decision:** Uninstalled `aerospace` (cask) and `borders` (formula) and untapped `nikitabobko/tap` and `felixkratz/formulae`. Removed from the repo: `config/aerospace/` (toml + CHEATSHEET.md), the `links.map` row and the live `~/.aerospace.toml` link, the four Brewfile lines and the empty Taps/Window management headers, the `aerospace-shortcuts.sh` Raycast wrapper, the AeroSpace `test.sh` block, the `Edit(~/.aerospace.toml)` permission, and the README/PRD sections (including the two deferred AeroSpace ideas). Deleted `config/claude/skills/ship/`, which also removes it from `~/.claude/skills` through the symlink, and dropped `/ship` mentions from `CLAUDE.md`, `/learn` and the README/PRD skill lists.
+**Reason:** user request; the tiling WM and focus border are no longer wanted, and the custom `/ship` is superseded by Claude Code's built-in one.
+**Note:** `show-shortcuts.sh` is kept as generic infrastructure even though AeroSpace's was the only sheet; its `test.sh` render checks now run against whichever sheet exists and skip when none does. ADR-033/038–041/044 and the T120–T128 task files are history and left as written.
+
+---
+
 ## ADR-048: The Rex skill is tracked; what other tools write into `config/claude/` is ignored
 **Date:** 2026-11-21
 **Decision:** `config/claude/skills/rex/SKILL.md` is committed. `.gitignore` gains `config/claude/skills/synced/` and `config/claude/tools/`. `zprofile` adds `~/.local/bin` to `PATH` for login shells, guarded against duplicates. Rex joins Ghostty and Warp in the README and PRD tool tables. Nothing is added to the `Brewfile` or `links.map`.

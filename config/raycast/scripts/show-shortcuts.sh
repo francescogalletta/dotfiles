@@ -11,7 +11,7 @@
 # @raycast.argument1 { "type": "text", "placeholder": "app or search term", "optional": true }
 
 # Documentation:
-# @raycast.description Cheatsheet for the frontmost app, or for the app / term you type (aerospace, workspace, resize)
+# @raycast.description Cheatsheet for the frontmost app, or for the app / term you type (a sheet name, or any term)
 # @raycast.author Francesco Galletta
 
 set -uo pipefail

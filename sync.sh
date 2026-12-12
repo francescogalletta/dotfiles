@@ -61,7 +61,7 @@ prune_link() {
     esac
   done < <(find "$1" -maxdepth "$2" -type l 2>/dev/null)
 }
-prune_link "$HOME" 1                     # top-level dotfiles (~/.aerospace.toml, …)
+prune_link "$HOME" 1                     # top-level dotfiles (~/.zshrc, …)
 for _root in .config .warp .codex .claude; do
   [ -d "$HOME/$_root" ] && prune_link "$HOME/$_root" 4
 done

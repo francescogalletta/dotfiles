@@ -48,4 +48,4 @@ Ask: "Which of these should I apply?" before making changes.
 
 ## Step 4 — Apply approved changes
 
-For each approved proposal: make the edit, confirm what changed. If any affect dotfiles, prompt: "Want me to `/ship` these?"
+For each approved proposal: make the edit, confirm what changed. If any affect dotfiles, prompt: "Want me to commit and push these?"

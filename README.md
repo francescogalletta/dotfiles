@@ -8,8 +8,6 @@ Portable, reproducible dev environment for macOS. One script sets up everything 
 |------|---------|
 | [Homebrew](https://brew.sh) | macOS package manager |
 | [Ghostty](https://ghostty.org) | GPU-accelerated terminal emulator |
-| [AeroSpace](https://nikitabobko.github.io/AeroSpace/) | i3-like tiling window manager (config + cheatsheet in `config/aerospace/`) |
-| [JankyBorders](https://github.com/FelixKratz/JankyBorders) | Highlights the focused window; launched by AeroSpace |
 | [Warp](https://www.warp.dev) | AI-powered terminal with IDE features |
 | Rex | Terminal with an agent-drivable CLI (`rex`); app installed by hand, its Claude skill lives in `config/claude/skills/rex/` |
 | [Oh My Zsh](https://ohmyz.sh) | Zsh framework with plugins (`git`, `brew`, autosuggestions, syntax highlighting) |
@@ -54,7 +52,7 @@ The script is idempotent — safe to run multiple times. Existing config files a
 
 1. Listing all install steps
 2. Installs Homebrew
-3. Installs all packages from `Brewfile` via `brew bundle` (CLI tools + Ghostty + Warp + AeroSpace + JankyBorders + Ollama + Obsidian + Tolaria)
+3. Installs all packages from `Brewfile` via `brew bundle` (CLI tools + Ghostty + Warp + Ollama + Obsidian + Tolaria)
 4. Installs Node.js LTS via nvm
 5. Installs Oh My Zsh, symlinks Homebrew plugins into `$ZSH_CUSTOM/plugins/`
 6. Symlinks config files (zshrc, zprofile, gitconfig, git/ignore, ghostty, warp/themes, warp/keybindings, zed, CLAUDE.md, Claude skills/hooks/statusline; asks first whether to link the Claude ones, see [AI agent config](#ai-agent-config))
@@ -114,15 +112,11 @@ The mapping of repo files to their target locations lives in `links.map`: OS-neu
 ├── zprofile                    # Zsh profile → ~/.zprofile
 ├── gitconfig                   # Git config → ~/.gitconfig
 └── config/                     # Configs for each tooling
-    ├── aerospace/
-    │   ├── aerospace.toml      # AeroSpace config → ~/.aerospace.toml
-    │   └── CHEATSHEET.md       # Keybinding reference
     ├── claude/
     │   ├── statusline.sh       # Claude Code statusline → ~/.claude/statusline.sh
     │   ├── hooks/              # Claude Code hooks → ~/.claude/hooks/
     │   │   └── session-start.sh #  SessionStart briefing for managed projects (TASKS.md)
     │   └── skills/             # Claude Code skills → ~/.claude/skills/
-    │       ├── ship/           #   /ship — commit and push
     │       ├── rex/            #   /rex — drive Rex sessions, tabs and panes (stub written by `rex skill setup`)
     │       └── learn/          #   /learn — end-of-session review and improvement loop
     ├── zed/
@@ -137,7 +131,6 @@ The mapping of repo files to their target locations lives in `links.map`: OS-neu
     ├── raycast/
     │   └── scripts/            # Raycast Script Commands (directory registered in Raycast, not symlinked)
     │       ├── show-shortcuts.sh      # Cheatsheet for the frontmost app, or for an app / term you type
-    │       ├── aerospace-shortcuts.sh #   Titled wrapper so root search matches "aerospace"
     │       └── cca.sh                 # Claude agent view in a new Ghostty window (calls `cca` from zshrc)
     ├── voyager/
     │   ├── pull-layout.sh      # Snapshot ZSA Voyager layout from Oryx into git
@@ -175,20 +168,19 @@ Warp doesn't support split panes, so those bindings are terminal-only (Ghostty) 
 
 ### Raycast cheatsheets
 
-Two Script Commands surface keybindings without leaving Raycast:
+Script Commands surface keybindings without leaving Raycast:
 
 | Command | Argument | Shows |
 |---|---|---|
-| `AeroSpace Shortcuts` | — | The AeroSpace cheatsheet. Worth a global hotkey. |
 | `Show Shortcuts` | none | Cheatsheet for the frontmost app |
-| `Show Shortcuts` | `aerospace`, `aero` | That sheet, by name or unique prefix |
+| `Show Shortcuts` | a sheet name or unique prefix | That sheet |
 | `Show Shortcuts` | `workspace`, `resize` | Matching lines from every sheet, grouped |
 | `CCA` | none | Claude Code agent view in a new Ghostty window, opened at `$HOME` |
 | `CCA` | `save-the-date`, `dotfiles` | Same, opened in that project (path or zoxide query) |
 
 `CCA` calls the `cca` shell function from `zshrc`, so the permission mode and the zoxide lookup are defined in one place. `DEFAULT_DIR` at the top of `cca.sh` sets where it lands with no argument.
 
-Sheets are discovered, not registered: any `config/<tool>/CHEATSHEET.md`, plus anything in `config/raycast/shortcuts/*.md` for tools with no config directory of their own. Drop a file in either place and it shows up. AeroSpace's sheet is read in place from `config/aerospace/CHEATSHEET.md`, so `aerospace.toml` stays the source of truth with one file in between.
+Sheets are discovered, not registered: any `config/<tool>/CHEATSHEET.md`, plus anything in `config/raycast/shortcuts/*.md` for tools with no config directory of their own. Drop a file in either place and it shows up. No sheets exist right now (the AeroSpace one went with it, ADR-049), so the command just lists none.
 
 Raycast renders Script Command output as plain text with ANSI colour and no markdown, so the script flattens the tables into aligned columns itself.
 
@@ -209,7 +201,7 @@ Claude Code's instructions, scripts and skills live in this repo and are symlink
 | `CLAUDE.md` | `~/CLAUDE.md` | Global instructions (tone, tools, conventions) |
 | `config/claude/statusline.sh` | `~/.claude/statusline.sh` | Statusline script (directory, git branch, git status) |
 | `config/claude/hooks/` | `~/.claude/hooks/` | Hook scripts (SessionStart briefing for managed projects) |
-| `config/claude/skills/` | `~/.claude/skills/` | Slash commands (`/ship`, `/learn`, `/rex`) |
+| `config/claude/skills/` | `~/.claude/skills/` | Slash commands (`/learn`, `/rex`) |
 
 Edits flow both ways -- change the live file or the repo file, same result.
 
@@ -224,32 +216,3 @@ Enter or `y` links them, as before. `n` skips them for this run only, and leaves
 `DOTFILES_SKIP_CLAUDE=1` (skip) or `=0` (link) overrides both the stored answer and the prompt for one run. With no terminal (CI, `test.sh`, scripts) there is no prompt and the links are made.
 
 On a machine whose Claude Code config comes from elsewhere (the work laptop: org-managed plugins and statusline), answer `never`. Skipping only stops links being created, so first replace any existing ones with local copies (`l=~/.claude/skills; t=$(readlink "$l"); rm "$l" && cp -R "$t" "$l"`), or the hooks and statusline `settings.json` points at will vanish (ADR-047).
-
-### AeroSpace: float windows that tile badly (2026-08-15)
-
-Utility windows (System Settings, Finder popups, Keymapp) get squashed into tiny tiles when tiled. Per-app rules would make them float by default:
-
-```toml
-[[on-window-detected]]
-if.app-id = 'com.apple.systempreferences'
-run = 'layout floating'
-```
-
-- **Doing it:** those windows open at their natural size and stop disrupting the layout. Cost: per-app rule list to maintain, and behavior becomes app-dependent.
-- **Not doing it:** everything behaves uniformly; the escape hatch is manual — `alt-shift-semicolon` then `f` floats the focused window on demand.
-- **Status:** holding off until tiled utility windows actually annoy in practice.
-
-### AeroSpace: pin apps to workspaces (2026-08-15)
-
-`on-window-detected` rules can auto-move apps to fixed workspaces (Chrome → 1, Zed → 2, Ghostty → 3), turning numbered workspaces into named places:
-
-```toml
-[[on-window-detected]]
-if.app-id = 'com.google.Chrome'
-run = 'move-node-to-workspace 1'
-```
-
-- **Doing it:** `alt-1..5` becomes reflexive because each number always means the same thing; the biggest single boost to workspace muscle memory.
-- **Not doing it:** full freedom to compose ad-hoc per-workflow workspaces (e.g. browser + terminal together for one task) without fighting auto-placement rules.
-- **Status:** deferred — want to keep mixing windows freely per workflow while learning; reconsider once usage patterns settle.
-

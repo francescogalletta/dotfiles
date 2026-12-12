@@ -24,9 +24,8 @@ Portable, reproducible macOS dev environment. One script sets up everything from
 | Node.js | nvm (lazy-loaded) |
 | Python | Docker-only, uv package manager (never on host) |
 | AI agents | Claude Code (optional; instructions, hooks, statusline and skills managed, `settings.json` per machine — ADR-046; `sync.sh`/`install.sh` ask once per run whether to link all four, `always`/`never` remembered as `dotfiles.skipClaude` in `~/.gitconfig.local`, `DOTFILES_SKIP_CLAUDE` overrides, no TTY links — ADR-047) |
-| Window mgmt | AeroSpace (tiling WM) + JankyBorders (focus highlight, vivid green `#00e676` at 8px, unfocused windows draw no border at all, 6px gaps — ADR-040), config in `config/aerospace/` (ADR-033) and covered by `test.sh` (ADR-041); resize is modeless, only `service` remains a binding mode (ADR-039); `⌥T` forces a floated window back to tiling; accordion is service-mode `,` only, `⌥/` tiles again (ADR-044); `CHEATSHEET.md` (rendered by Raycast) is test-enforced to match the toml's bindings |
 | Local AI | Ollama via `cask "ollama-app"` only — the formula is a redundant second copy (ADR-035) |
-| Launcher | Raycast — installed but deliberately unmanaged (cask blocks `brew bundle`, ADR-019); Script Commands in `config/raycast/scripts/` surface per-tool cheatsheets (ADR-038) |
+| Launcher | Raycast — installed but deliberately unmanaged (cask blocks `brew bundle`, ADR-019); Script Commands in `config/raycast/scripts/` surface per-tool cheatsheets (ADR-038; none exist since ADR-049) |
 | Notes | Obsidian (app installed via Brewfile; config deliberately unmanaged, local to each vault — ADR-045), Tolaria |
 | Keyboard | ZSA Voyager — layout versioned in `config/voyager/` (Oryx GraphQL snapshot), Keymapp (Brewfile) + Kontroll (install.sh → `~/.local/bin`) |
 | Theme | Catppuccin Mocha across all tools |
@@ -75,7 +74,7 @@ This dotfiles repo dogfoods the same convention starting with Phase 5 (T101 onwa
 
 ## Skills & Hooks
 
-Claude Code skills in `config/claude/skills/`: `/ship`, `/learn`, `/rex` (a stub written by `rex skill setup` that defers to the installed CLI's own guide — ADR-048). `skills/synced/` (the Claude app's account skill sync) lands in the same directory through the symlink and is gitignored. (`/explain`, `/graduate`, `/slides` retired in T107 — see ADR-027. `/project-new`, `/project-resume` retired in ADR-030.)
+Claude Code skills in `config/claude/skills/`: `/learn`, `/rex` (a stub written by `rex skill setup` that defers to the installed CLI's own guide — ADR-048). `skills/synced/` (the Claude app's account skill sync) lands in the same directory through the symlink and is gitignored. (`/explain`, `/graduate`, `/slides` retired in T107 — see ADR-027. `/project-new`, `/project-resume` retired in ADR-030.)
 
 `config/claude/hooks/session-start.sh` runs as the `SessionStart` hook for every Claude Code session. In a managed project (TASKS.md present) it prints a one-paragraph briefing: project name, branch and sync state, last 3 commits, next 3 pending `[T###]` tasks. Deeper orientation (ADR, open questions) is read on demand from the docs themselves.
 

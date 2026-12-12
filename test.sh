@@ -165,13 +165,19 @@ done
 # bytes: add a modifier glyph the renderer's dwidth() doesn't know and every
 # column below it silently shifts left.
 SHOW_SHORTCUTS="$DOTFILES/config/raycast/scripts/show-shortcuts.sh"
-if [ -x "$SHOW_SHORTCUTS" ]; then
+# Render against whichever sheet exists; with none there is nothing to render.
+SAMPLE_SHEET=$(for f in "$DOTFILES"/config/*/CHEATSHEET.md "$DOTFILES"/config/raycast/shortcuts/*.md; do
+  [ -f "$f" ] || continue
+  case "$f" in (*/CHEATSHEET.md) basename "$(dirname "$f")" ;; (*) basename "$f" .md ;; esac
+  break
+done)
+if [ -x "$SHOW_SHORTCUTS" ] && [ -n "$SAMPLE_SHEET" ]; then
   check "raycast/show-shortcuts renders without markdown syntax" bash -c \
-    "! '$SHOW_SHORTCUTS' aerospace | grep -qE '\||\`|\*\*'"
+    "! '$SHOW_SHORTCUTS' '$SAMPLE_SHEET' | grep -qE '\||\`|\*\*'"
   # Kept as a function so the perl stays in one pair of single quotes; nesting it
   # inside check's bash -c means escaping every $ and getting a false failure.
   aligned_columns() {
-    "$SHOW_SHORTCUTS" aerospace | perl -CSD -e '
+    "$SHOW_SHORTCUTS" "$SAMPLE_SHEET" | perl -CSD -e '
       my ($min, $max, $bad);
       sub close_block {
         $bad++ if defined $min && $min != $max;
@@ -217,135 +223,6 @@ DEPRECATED_ACTIONS="ActivatePrevItem|ActivatePaneInDirection"
 if [ -f "$DOTFILES/config/zed/keymap.json" ]; then
   check "zed/keymap (no deprecated actions)" bash -c \
     "! grep -qE '$DEPRECATED_ACTIONS' '$DOTFILES/config/zed/keymap.json'"
-fi
-
-# ─── AeroSpace config ───────────────────────────────────
-# Nothing covered aerospace.toml until T122 removed a binding mode and the only
-# validator was AeroSpace itself. That is a bad place to find out: the config
-# sets auto-reload-config, so a broken file reaches the running window manager
-# the moment it is written, and reload-config only reads ~/.aerospace.toml, not
-# this repo copy. These run off the tracked file instead.
-AEROSPACE_TOML="$DOTFILES/config/aerospace/aerospace.toml"
-if [ -f "$AEROSPACE_TOML" ] && command -v python3 &>/dev/null; then
-  # Kept as functions for the same reason as aligned_columns above: the python
-  # stays inside one quoted heredoc instead of being escaped through bash -c.
-  aerospace_toml_parses() {
-    python3 - "$AEROSPACE_TOML" <<'PY'
-import sys, tomllib
-tomllib.load(open(sys.argv[1], "rb"))
-PY
-  }
-  check "aerospace.toml (syntax)" aerospace_toml_parses
-
-  # A binding pointing at a mode that no longer exists parses fine and fails
-  # only at runtime, as a keypress that silently does nothing. Removing a mode
-  # while leaving its entry binding behind is exactly the T122 failure mode.
-  aerospace_modes_resolve() {
-    python3 - "$AEROSPACE_TOML" <<'PY'
-import sys, tomllib
-d = tomllib.load(open(sys.argv[1], "rb"))
-modes = set(d.get("mode", {}))
-bad = []
-for name, body in d.get("mode", {}).items():
-    for key, cmd in (body.get("binding") or {}).items():
-        for one in (cmd if isinstance(cmd, list) else [cmd]):
-            if isinstance(one, str) and one.startswith("mode "):
-                target = one.split(None, 1)[1].strip()
-                if target not in modes:
-                    bad.append("%s.%s -> mode %s" % (name, key, target))
-if bad:
-    print("dangling mode references: " + ", ".join(bad))
-    sys.exit(1)
-PY
-  }
-  check "aerospace.toml (mode references resolve)" aerospace_modes_resolve
-
-  # borders is launched from after-startup-command, so a malformed colour or
-  # width is not a parse error — it is a focus highlight that silently fails to
-  # appear, and only on the next AeroSpace start, long after the edit.
-  aerospace_borders_args() {
-    python3 - "$AEROSPACE_TOML" <<'PY'
-import re, sys, tomllib
-d = tomllib.load(open(sys.argv[1], "rb"))
-cmds = [c for c in d.get("after-startup-command", []) if "borders" in c]
-if not cmds:
-    print("no borders invocation in after-startup-command")
-    sys.exit(1)
-cmd = cmds[0]
-for key in ("active_color", "inactive_color"):
-    m = re.search(key + r"=(\S+)", cmd)
-    got = m.group(1) if m else "<absent>"
-    if not m or not re.fullmatch(r"0x[0-9a-fA-F]{8}", got):
-        print("%s must be 0xAARRGGBB, got %s" % (key, got))
-        sys.exit(1)
-m = re.search(r"width=(\S+)", cmd)
-if not m or not re.fullmatch(r"\d+(\.\d+)?", m.group(1)):
-    print("width missing or not numeric: " + (m.group(1) if m else "<absent>"))
-    sys.exit(1)
-PY
-  }
-  check "aerospace.toml (borders startup args)" aerospace_borders_args
-
-  # The Raycast cheatsheet renders CHEATSHEET.md, a hand-written copy of the
-  # bindings, and "update this file when bindings change" was the only thing
-  # keeping them in step. Compare the two key sets per mode instead, so a
-  # binding added, removed or moved between modes fails here, not in the UI.
-  # Tables under a "Service mode" heading are the service mode; the rest main.
-  # A key in a heading itself, like service mode's entry chord, is main mode.
-  aerospace_cheatsheet_in_sync() {
-    python3 - "$AEROSPACE_TOML" "$DOTFILES/config/aerospace/CHEATSHEET.md" <<'PY'
-import re, sys, tomllib
-MODS = {"ctrl": "⌃", "alt": "⌥", "shift": "⇧", "cmd": "⌘"}
-ORDER = "⌃⌥⇧⌘"
-NAMES = {"minus": "-", "equal": "=", "slash": "/", "comma": ",", "period": ".",
-         "semicolon": ";", "quote": "'", "backslash": "\\", "enter": "↩",
-         "tab": "⇥", "backspace": "⌫", "esc": "esc", "space": "space"}
-
-def from_toml(key):
-    *mods, k = key.split("-")
-    return "".join(sorted((MODS[m] for m in mods), key=ORDER.index)) + NAMES.get(k, k.upper())
-
-def from_sheet(spec):
-    spec = spec.replace(" ", "")
-    i = 0
-    while i < len(spec) and spec[i] in ORDER:
-        i += 1
-    mods, rest = "".join(sorted(spec[:i], key=ORDER.index)), spec[i:]
-    m = re.fullmatch(r"(\d)–(\d)", rest)
-    if m:
-        parts = [str(n) for n in range(int(m[1]), int(m[2]) + 1)]
-    elif "/" in rest and len(rest) > 1:
-        parts = rest.split("/")
-    else:
-        parts = [rest]
-    return {mods + (p if p == "esc" else p.upper()) for p in parts}
-
-conf = tomllib.load(open(sys.argv[1], "rb"))
-want = {mode: {from_toml(k) for k in body.get("binding", {})}
-        for mode, body in conf.get("mode", {}).items()}
-got, mode = {}, "main"
-for line in open(sys.argv[2], encoding="utf-8"):
-    if line.startswith("#"):
-        mode = "service" if "service mode" in line.lower() else "main"
-        for spec in re.findall(r"`([^`]+)`", line):
-            got.setdefault("main", set()).update(from_sheet(spec))
-    elif line.lstrip().startswith("|"):
-        cell = line.split("|")[1]
-        for spec in re.findall(r"`([^`]+)`", cell):
-            got.setdefault(mode, set()).update(from_sheet(spec))
-
-bad = []
-for mode in sorted(set(want) | set(got)):
-    w, g = want.get(mode, set()), got.get(mode, set())
-    if w - g: bad.append("%s: in toml, not on sheet: %s" % (mode, " ".join(sorted(w - g))))
-    if g - w: bad.append("%s: on sheet, not in toml: %s" % (mode, " ".join(sorted(g - w))))
-if bad:
-    print("; ".join(bad)); sys.exit(1)
-PY
-  }
-  check "aerospace CHEATSHEET.md matches aerospace.toml" aerospace_cheatsheet_in_sync
-else
-  echo -e "  ${dim}⏭️   aerospace.toml  (python3 not found)${reset}"
 fi
 
 # ─── Ghostty config ─────────────────────────────────────

@@ -1,7 +1,3 @@
-# Taps
-tap "nikitabobko/tap"
-tap "felixkratz/formulae"
-
 # CLI tools
 brew "atuin"
 brew "bat"
@@ -29,10 +25,6 @@ cask "font-jetbrains-mono-nerd-font"
 # Terminal
 cask "ghostty"
 cask "warp"
-
-# Window management
-cask "aerospace"
-brew "borders"
 
 # Local AI
 # The cask ships its own CLI; the `ollama` formula is a redundant second copy

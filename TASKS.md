@@ -73,6 +73,9 @@ Index format: `[T###]` ID, one-line goal, status, link to full task file in `tas
 
 ## Changelog
 
+### 2026-12-13
+- ADR-049: AeroSpace and JankyBorders uninstalled (cask, formula, both taps) and removed from the repo: `config/aerospace/`, `links.map` row + `~/.aerospace.toml` link, Brewfile lines, Raycast `aerospace-shortcuts.sh`, `test.sh` AeroSpace block, settings permission, README/PRD sections. Custom `/ship` skill deleted (`config/claude/skills/ship/`); references dropped from `CLAUDE.md`, `/learn`, README, PRD. `show-shortcuts.sh` kept; its render tests now pick any existing sheet and skip with none.
+
 ### 2026-11-21
 - T132 done (ADR-048): `config/claude/skills/rex/SKILL.md` tracked, so `/rex` follows the skills symlink to every machine that links Claude config. `.gitignore` gains `config/claude/skills/synced/` and `config/claude/tools/`, both written by other tools (`synced/` arrives through the `~/.claude/skills` symlink). `zprofile` puts `~/.local/bin` on `PATH` for login shells. Rex added to the README and PRD tool tables; no Brewfile line because no cask exists. The personal laptop was seven commits behind and still on the pre-ADR-045/046 layout, so the pull was preceded and followed by the migrations those ADRs describe: `~/.claude/settings.json` turned from a symlink into a real file first (keeping `model: fable` and the Rex `SessionStart` hook, dropping the `claude-for-financial-services` marketplace entry), then the five `Second Brain` vault settings links, which the pull left dangling, replaced with real files restored from `9bc01ae` and verified with `cmp`, and Obsidian's `obsidian.json` registry link replaced with an identical real file. Lesson: a pull that deletes a link source breaks every machine still linking it, and `sync.sh`'s prune only covers its fixed roots, so vault links needed doing by hand.
 

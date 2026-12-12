@@ -133,7 +133,7 @@ advance "📦 Installing Brewfile packages..."
 printf "\n\n"
 echo "=== [Brewfile] $(date) ===" >> "$LOGFILE"
 # Newer Homebrew refuses formulae from untrusted third-party taps, and
-# `brew bundle` does not auto-trust them, so `felixkratz/formulae` → `borders`
+# `brew bundle` does not auto-trust them, so a third-party tap's formula
 # aborts on a fresh machine. Pre-trust every tap the Brewfile declares, read
 # from the Brewfile itself so the two never drift. `|| true`: `brew trust` is
 # absent on older Homebrew, where third-party taps load without a gate.
